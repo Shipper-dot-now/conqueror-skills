@@ -14,6 +14,14 @@ https://winwith.conquerorapp.com/mcp
 
 In Claude Desktop or Claude Code, add that as a remote MCP server and sign in when prompted. You need a Conqueror account — [start free](https://conquerorapp.com).
 
+In VS Code with GitHub Copilot, run:
+
+```sh
+code --add-mcp '{"name":"conqueror","type":"http","url":"https://winwith.conquerorapp.com/mcp"}'
+```
+
+Or open the Command Palette, run **MCP: Add Server**, choose **HTTP**, and paste the URL. Use Copilot Chat in Agent mode; VS Code opens your browser to sign in to Conqueror the first time a tool runs.
+
 ## Install
 
 ```sh
