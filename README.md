@@ -95,6 +95,15 @@ To learn how skills work in your agent:
 
 The repo is also a plugin (`.claude-plugin/plugin.json`): installing it adds these skills and the Conqueror MCP server in one step, in agents that read that manifest, such as Claude Code and Grok Build.
 
+In Claude Code, run:
+
+```
+/plugin marketplace add Shipper-dot-now/conqueror-skills
+/plugin install conqueror@conqueror-skills
+```
+
+Then run `/mcp`, pick **conqueror**, and sign in to Conqueror in the browser.
+
 ## Network and credentials
 
 The plugin talks to one endpoint, the Conqueror MCP server at `https://winwith.conquerorapp.com/mcp` (`.mcp.json`). It signs in with OAuth against your Conqueror account in the browser. No API keys, tokens or environment variables are read, and the skills run no scripts.
