@@ -22,6 +22,16 @@ code --add-mcp '{"name":"conqueror","type":"http","url":"https://winwith.conquer
 
 Or open the Command Palette, run **MCP: Add Server**, choose **HTTP**, and paste the URL. Use Copilot Chat in Agent mode; VS Code opens your browser to sign in to Conqueror the first time a tool runs.
 
+## Gemini CLI
+
+This repo is also a Gemini CLI extension: it connects the Conqueror MCP server and adds the skills below in one step.
+
+```sh
+gemini extensions install https://github.com/Shipper-dot-now/conqueror-skills
+```
+
+Then run `/mcp auth conqueror` inside Gemini CLI and sign in to Conqueror in the browser.
+
 ## Install
 
 ```sh
