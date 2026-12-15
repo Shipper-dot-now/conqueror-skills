@@ -1,0 +1,15 @@
+{
+  "name": "conqueror-skills",
+  "description": "SEO skills and the Conqueror MCP server for Claude Code.",
+  "owner": {
+    "name": "Conqueror",
+    "email": "dev@conquerorapp.com"
+  },
+  "plugins": [
+    {
+      "name": "conqueror",
+      "source": "./",
+      "description": "An AI agent that runs your SEO: SEO workflow skills plus the Conqueror MCP server."
+    }
+  ]
+}
