@@ -9,7 +9,10 @@
   },
   "homepage": "https://conquerorapp.com",
   "repository": "https://github.com/Shipper-dot-now/conqueror-skills",
+  "documentationUrl": "https://conquerorapp.com/ai-agents/claude-code/",
+  "supportUrl": "https://conquerorapp.com/contact/",
   "privacyPolicyUrl": "https://conquerorapp.com/privacy-policy/",
+  "termsOfServiceUrl": "https://conquerorapp.com/terms/",
   "license": "MIT",
   "keywords": [
     "conqueror",
