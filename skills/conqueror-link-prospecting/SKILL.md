@@ -25,6 +25,12 @@ Find realistic pages, sites, and authors that might reference the user's page, p
 - `get_ranked_keywords`: understand what a prospect or competitor ranks for when topical fit matters.
 - `search_local_businesses` and `get_local_serp_results`: use for local SEO link prospecting when nearby businesses, local competitors, or Maps/category signals can reveal partnership targets.
 - `research_keywords`: expand prospecting queries.
+- `ahrefs_backlinks` / `semrush_backlinks`: the actual pages linking to a competitor, with anchor and linking-page strength. `ahrefs_referring_domains` / `semrush_referring_domains`: linking domains ranked by Domain Rating or Authority Score. `ahrefs_site_overview` / `semrush_site_overview`: qualify a prospect domain.
+
+## Data sources
+
+- **Ahrefs or Semrush connected:** prefer their backlinks and referring domains over `get_backlinks_overview`. They list real linking pages, which are the best prospects. They spend the user's own API units, never Conqueror credits (Semrush backlinks cost 40 units a row), so keep `limit` around 50-100 per competitor. There is no status call: call the one you need, and if it says the key is not connected, use `get_backlinks_overview` (DataForSEO) without retrying.
+- Say which source each prospect and authority score came from (SERP, Ahrefs, Semrush or DataForSEO).
 
 ## Contact discovery tools
 
@@ -64,7 +70,7 @@ Use `get_serp_results` in batches for the most relevant patterns. Send at most 1
 1. Clarify the linkable asset and the reason someone would reference it.
 2. Build 5-10 prospecting queries by default.
 3. Call `get_serp_results` for those queries.
-4. If competitors are provided, call `get_backlinks_overview` for the strongest competitor domains or pages first. Continue without backlink evidence if it is unavailable.
+4. If competitors are provided, pull their backlinks: `ahrefs_backlinks` or `semrush_backlinks` when connected, otherwise `get_backlinks_overview`. Sites that link to two or more competitors are the strongest prospects; drop any that already link to the user. Continue without backlink evidence if it is unavailable.
 5. For local SEO, use `search_local_businesses` and `get_local_serp_results` around priority locations to identify nearby competitors, categories, and local SERP evidence before searching for local chambers, associations, campus resources, community pages, and directories.
 6. Filter prospects:
    - Keep topical relevance and editorial pages.

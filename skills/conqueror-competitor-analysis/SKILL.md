@@ -28,12 +28,20 @@ Use this for a named competitor. For identifying the market leaders first, use `
 - `search_local_businesses`, `get_local_serp_results`, and `get_google_business_questions`: use for local SEO competitors when Maps/local-pack visibility, nearby businesses, categories, or Google Q&A matter.
 - `get_serp_results`: validate direct head-to-head SERPs for important keywords.
 - `research_keywords`: expand gaps or category terms when needed.
+- `ahrefs_site_overview`, `ahrefs_organic_keywords`, `ahrefs_backlinks`, `ahrefs_referring_domains`, and the same four `semrush_*` tools: the competitor's footprint, rankings and links from the user's own Ahrefs or Semrush key.
+- `bing_search_performance`: the user's own Bing and Copilot clicks and impressions. Free.
+
+## Data sources
+
+- **Ahrefs or Semrush connected:** prefer their overview, organic keywords and backlinks over `get_domain_overview`, `get_ranked_keywords` and `get_backlinks_overview`. They spend the user's own API units, never Conqueror credits. There is no status call: call the one you need, and if it says the key is not connected, use the built-in tools (DataForSEO) without retrying.
+- **Bing Webmaster connected:** when comparing to the user's domain, add `bing_search_performance` to the Search Console baseline. Keep Bing and Google numbers separate.
+- Say which source every metric came from (Ahrefs, Semrush, DataForSEO, Search Console or Bing), and compare the two domains on the same source.
 
 ## Workflow
 
-1. Call `get_domain_overview` for the competitor, passing provided location/language when supported.
+1. Call `get_domain_overview` (or the connected Ahrefs or Semrush site overview) for the competitor, passing provided location/language when supported.
 2. If comparing to the user, call `get_domain_overview` for the user's domain too — and if Search Console is connected, `get_search_console_performance` for the user's real baseline.
-3. Call `get_ranked_keywords` for the competitor. Use filters like `maxRank`, `minSearchVolume`, `excludeBrandTerms`, and `resultTypes` to keep rows relevant.
+3. Call `get_ranked_keywords` (or the connected vendor's organic keywords) for the competitor. Use filters like `maxRank`, `minSearchVolume`, `excludeBrandTerms`, and `resultTypes` to keep rows relevant.
 4. If comparing to the user, call `get_ranked_keywords` for the user's domain/page too, or use `get_serp_results` for the shared terms when a lighter check is enough.
 5. For local SEO, use `search_local_businesses` and `get_local_serp_results` around the relevant business location(s) before drawing local-pack conclusions. Add `get_google_business_questions` only when Q&A evidence matters.
 6. Use `find_serp_competitors` when the competitor was supplied by the user but its search overlap is unclear.
@@ -44,7 +52,7 @@ Use this for a named competitor. For identifying the market leaders first, use `
    - Educational guides
    - Branded demand
    - Local/neighborhood terms when relevant
-8. Call `get_backlinks_overview` for the competitor, especially if authority appears to explain rankings. Continue without backlink evidence if it is unavailable.
+8. Call `get_backlinks_overview` (or the connected vendor's backlinks and referring domains) for the competitor, especially if authority appears to explain rankings. Continue without backlink evidence if it is unavailable.
 9. Use `get_serp_results` for important shared or target keywords to compare positioning, passing provided location/language when supported.
 10. Produce an actionable plan:
     - What they are doing well
@@ -76,7 +84,7 @@ Include sections for:
 ## Guardrails
 
 - Do not treat all competitor keywords as desirable. Filter for business fit.
-- Separate evidence from inference.
+- Separate evidence from inference, and name the data source for each number.
 - Do not infer competitor page/content-type patterns from keyword rows alone; use SERP or web evidence for page-level claims.
 - For local SEO, do not infer Maps/local-pack strength from national organic domain metrics alone; use local business and local SERP tools when the location is known or reasonably discoverable.
 - Do not recommend copying content; recommend a stronger angle or better answer to the same intent.
