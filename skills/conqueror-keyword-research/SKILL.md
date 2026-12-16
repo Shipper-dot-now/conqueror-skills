@@ -27,14 +27,22 @@ If `projectId` is missing, use `list_projects` first. If the target market/locat
 - `search_local_businesses`, `get_local_serp_results`, and `get_google_business_questions`: use for local SEO topics when a business/location radius matters.
 - `list_saved_keywords`: avoid duplicating already-saved work or use existing tags as context.
 - `save_keywords`: save selected keywords only after explicit user confirmation.
+- `ahrefs_keywords_overview` / `semrush_keywords_overview`: volume, KD and CPC for up to 100 keywords from the user's own Ahrefs or Semrush key. `ahrefs_organic_keywords` / `semrush_organic_keywords`: what a domain or page ranks for.
+- `bing_search_performance`: Bing and Copilot queries and pages with clicks, impressions, CTR (a 0-1 fraction) and position. Free.
+
+## Data sources
+
+- **Ahrefs or Semrush connected:** prefer their numbers for scoring and ranked keywords. They spend the user's own API units, never Conqueror credits. There is no status call: call the one you need, and if it says the key is not connected, use `get_keyword_metrics` and `get_ranked_keywords` (DataForSEO) instead without retrying. Discovery stays on `research_keywords`. Neither vendor returns search intent; judge it from the SERP or `get_keyword_metrics`.
+- **Bing Webmaster connected:** pull `bing_search_performance` next to Search Console. Bing powers Copilot, so its queries matter for getting cited by AI as well as for ranking. Keep Bing and Google numbers in separate columns; never add them up.
+- Always say which source each number came from (Ahrefs, Semrush, DataForSEO, Search Console or Bing).
 
 ## Workflow
 
-1. Normalize seeds into a small set of distinct research angles. If Search Console is connected for the project, first pull `get_search_console_performance` (high `rowLimit`, default lookback), filter to striking-distance positions (~5–20) client-side, and hydrate those queries with `get_keyword_metrics` to attach KD and intent. That ranked, hydrated list is your fastest opportunity set — work it before broad discovery.
+1. Normalize seeds into a small set of distinct research angles. If Search Console is connected for the project, first pull `get_search_console_performance` (high `rowLimit`, default lookback), filter to striking-distance positions (~5–20) client-side, and hydrate those queries with `get_keyword_metrics` to attach KD and intent (use Ahrefs or Semrush KD instead when connected). If Bing is connected, do the same with `bing_search_performance`. That ranked, hydrated list is your fastest opportunity set — work it before broad discovery.
 2. If the request is local SEO, identify the business, location/coordinates or service area, and local categories. Use `search_local_businesses` and `get_local_serp_results` for the most important location/keyword set instead of relying only on national keyword/SERP data.
 3. Call `research_keywords` for exploratory seeds. Use bulk calls when possible.
-4. Use `get_keyword_metrics` to hydrate a fixed keyword list — or the striking-distance queries from step 1 — with volume, KD, and intent before prioritizing.
-5. Use `get_ranked_keywords` when the user provides a domain/page and wants opportunities based on current rankings, near-misses, or competitor-owned terms.
+4. Use `get_keyword_metrics` (or the connected Ahrefs or Semrush keywords overview, 100 per call) to hydrate a fixed keyword list — or the striking-distance queries from step 1 — with volume, KD, and intent before prioritizing.
+5. Use `get_ranked_keywords` (or the connected vendor's organic keywords tool) when the user provides a domain/page and wants opportunities based on current rankings, near-misses, or competitor-owned terms.
 6. Remove irrelevant, duplicate, branded-only, and off-intent terms.
 7. Prioritize by practical opportunity, not volume alone:
    - Strong match to the user's product/page/topic
@@ -58,13 +66,14 @@ Start with the highest-signal recommendation:
 
 Then include a compact table:
 
-| Keyword | Intent | Volume |  KD | CPC | Priority | Notes |
-| ------- | ------ | -----: | --: | --: | -------- | ----- |
+| Keyword | Intent | Volume |  KD | CPC | Source | Priority | Notes |
+| ------- | ------ | -----: | --: | --: | ------ | -------- | ----- |
 
 End with next actions, including whether to run `conqueror-keyword-clustering`, create a content brief, or save the chosen keywords.
 
 ## Guardrails
 
 - Do not invent metrics. If Conqueror does not return a value, write `unknown`.
+- Do not mix sources in one number. Ahrefs, Semrush and DataForSEO estimate volume and KD differently; name the source.
 - Do not call `save_keywords` without explicit confirmation.
 - Prefer business-fit and intent-fit over chasing the largest volume term.

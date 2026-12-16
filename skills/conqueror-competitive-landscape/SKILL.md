@@ -29,6 +29,14 @@ Use this when the user wants a market-level view across several competitors. For
 - `get_ranked_keywords`: find exact ranking keywords, URLs, ranks, intents, and SERP result types for leaders.
 - `get_backlinks_overview`: compare backlink/referring-domain strength where relevant.
 - `search_local_businesses`, `get_local_serp_results`, and `get_google_business_questions`: use for local SEO markets where proximity, Maps rankings, business categories, reviews, or Google Q&A affect who is winning.
+- `ahrefs_site_overview`, `ahrefs_organic_keywords`, `ahrefs_referring_domains`, and the same `semrush_*` tools: footprint, rankings and authority from the user's own Ahrefs or Semrush key.
+- `bing_search_performance`: the user's own Bing and Copilot clicks and impressions. Free.
+
+## Data sources
+
+- **Ahrefs or Semrush connected:** prefer their site overview, organic keywords and referring domains over `get_domain_overview`, `get_ranked_keywords` and `get_backlinks_overview`. They spend the user's own API units, never Conqueror credits, so keep to the top 3-5 domains. There is no status call: call the one you need, and if it says the key is not connected, use the built-in tools (DataForSEO) without retrying.
+- **Bing Webmaster connected:** when the user's domain is in the comparison, add `bing_search_performance` next to Search Console. Keep Bing and Google numbers separate.
+- Say which source each number came from, and compare every domain on the same source.
 
 ## Workflow
 
@@ -45,9 +53,9 @@ Use this when the user wants a market-level view across several competitors. For
    - Marketplaces/directories
    - Communities/forums
    - Documentation/resources
-6. For the strongest recurring domains, call `get_domain_overview`; default to the top 3-5 domains before expanding.
-7. For direct competitors and relevant publishers, call `get_ranked_keywords`.
-8. Use `get_backlinks_overview` when backlink authority appears important or the user asks why a domain is winning. Backlinks may be unavailable if the account has not enabled that data; continue with SERP/domain evidence if it fails.
+6. For the strongest recurring domains, call `get_domain_overview` (or the connected Ahrefs or Semrush site overview); default to the top 3-5 domains before expanding.
+7. For direct competitors and relevant publishers, call `get_ranked_keywords` (or the connected vendor's organic keywords).
+8. Use `get_backlinks_overview` (or the connected vendor's referring domains) when backlink authority appears important or the user asks why a domain is winning. Backlinks may be unavailable if the account has not enabled that data; continue with SERP/domain evidence if it fails.
 9. Synthesize patterns: content types, themes, SERP formats, local-pack signals, authority advantages, and underserved angles.
 
 ## Output format
@@ -60,8 +68,8 @@ Start with the market read:
 
 Then include:
 
-| Domain | Type | Why they matter | Organic footprint | Winning themes | Weakness/gap |
-| ------ | ---- | --------------- | ----------------- | -------------- | ------------ |
+| Domain | Type | Why they matter | Organic footprint (source) | Winning themes | Weakness/gap |
+| ------ | ---- | --------------- | -------------------------- | -------------- | ------------ |
 
 Add:
 
