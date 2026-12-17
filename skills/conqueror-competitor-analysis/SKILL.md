@@ -28,18 +28,18 @@ Use this for a named competitor. For identifying the market leaders first, use `
 - `search_local_businesses`, `get_local_serp_results`, and `get_google_business_questions`: use for local SEO competitors when Maps/local-pack visibility, nearby businesses, categories, or Google Q&A matter.
 - `get_serp_results`: validate direct head-to-head SERPs for important keywords.
 - `research_keywords`: expand gaps or category terms when needed.
-- `ahrefs_site_overview`, `ahrefs_organic_keywords`, `ahrefs_backlinks`, `ahrefs_referring_domains`, and the same four `semrush_*` tools: the competitor's footprint, rankings and links from the user's own Ahrefs or Semrush key.
+- `ahrefs_site_overview`, `ahrefs_organic_keywords`, `ahrefs_backlinks`, `ahrefs_referring_domains`, and the same four `semrush_*` and `moz_*` tools: the competitor's footprint, rankings and links from the user's own Ahrefs, Semrush or Moz key. `moz_top_pages` shows the competitor's strongest pages by Page Authority.
 - `bing_search_performance`: the user's own Bing and Copilot clicks and impressions. Free.
 
 ## Data sources
 
-- **Ahrefs or Semrush connected:** prefer their overview, organic keywords and backlinks over `get_domain_overview`, `get_ranked_keywords` and `get_backlinks_overview`. They spend the user's own API units, never Conqueror credits. There is no status call: call the one you need, and if it says the key is not connected, use the built-in tools (DataForSEO) without retrying.
+- **Ahrefs, Semrush or Moz connected:** prefer their overview, organic keywords and backlinks over `get_domain_overview`, `get_ranked_keywords` and `get_backlinks_overview`. They spend the user's own API units (Moz: API rows), never Conqueror credits. Moz ranks sites in the US, UK, Canada and Australia only. There is no status call: call the one you need, and if it says the key is not connected, use the built-in tools (DataForSEO) without retrying.
 - **Bing Webmaster connected:** when comparing to the user's domain, add `bing_search_performance` to the Search Console baseline. Keep Bing and Google numbers separate.
-- Say which source every metric came from (Ahrefs, Semrush, DataForSEO, Search Console or Bing), and compare the two domains on the same source.
+- Say which source every metric came from (Ahrefs, Semrush, Moz, DataForSEO, Search Console or Bing), and compare the two domains on the same source.
 
 ## Workflow
 
-1. Call `get_domain_overview` (or the connected Ahrefs or Semrush site overview) for the competitor, passing provided location/language when supported.
+1. Call `get_domain_overview` (or the connected Ahrefs, Semrush or Moz site overview) for the competitor, passing provided location/language when supported.
 2. If comparing to the user, call `get_domain_overview` for the user's domain too — and if Search Console is connected, `get_search_console_performance` for the user's real baseline.
 3. Call `get_ranked_keywords` (or the connected vendor's organic keywords) for the competitor. Use filters like `maxRank`, `minSearchVolume`, `excludeBrandTerms`, and `resultTypes` to keep rows relevant.
 4. If comparing to the user, call `get_ranked_keywords` for the user's domain/page too, or use `get_serp_results` for the shared terms when a lighter check is enough.
