@@ -1,6 +1,6 @@
 ---
 name: conqueror-seo-project-setup
-description: "Set up a durable local SEO workspace: working folder, site scope, goals, positioning, MCP and project check, Search Console intake, and optional Bing Webmaster, Ahrefs and Semrush connections. Use at the start of a new SEO project. Requires a connected Conqueror MCP server."
+description: "Set up a durable local SEO workspace: working folder, site scope, goals, positioning, MCP and project check, Search Console intake, and optional Bing Webmaster, Ahrefs, Semrush and Moz connections. Use at the start of a new SEO project. Requires a connected Conqueror MCP server."
 ---
 
 # Conqueror SEO Project Setup
@@ -118,19 +118,19 @@ gsc/queries-last-16-months.csv
 gsc/pages-last-16-months.csv
 ```
 
-### 7. Connect Bing Webmaster Tools, Ahrefs or Semrush
+### 7. Connect Bing Webmaster Tools, Ahrefs, Semrush or Moz
 
 Offer these once, in one short message. All are optional; without them Conqueror uses its built-in data (DataForSEO).
 
 - **Bing Webmaster Tools (free, recommend to everyone with a live site):** Bing and Copilot clicks, impressions, crawl issues, and URL submission. Bing powers Copilot, so this data helps the site get cited by AI. Key: Bing Webmaster Tools, Settings, API access.
-- **Ahrefs or Semrush (only if the user already pays for a plan with API access):** the agent then uses their backlinks, rankings and keyword numbers. Calls spend the user's own API units, never Conqueror credits. Ahrefs key: Account settings, API keys (API v3). Semrush key: profile, API Keys.
+- **Ahrefs, Semrush or Moz (only if the user already has a plan with API access):** the agent then uses their backlinks, rankings and keyword numbers. Calls spend the user's own API units or Moz rows, never Conqueror credits. Ahrefs key: Account settings, API keys (API v3). Semrush key: profile, API Keys. Moz token: the Moz API dashboard (moz.com/api/dashboard); the Moz API is its own plan, separate from Moz Pro.
 
 How to connect:
 
-1. If `connect_bing`, `connect_ahrefs` or `connect_semrush` is available, the user can paste the key here and you call it. For Bing, call `connect_bing` without `siteUrl` first, then again with the site that matches the project. These need a workspace owner or admin. Never repeat the key back.
+1. If `connect_bing`, `connect_ahrefs`, `connect_semrush` or `connect_moz` is available, the user can paste the key here and you call it. For Bing, call `connect_bing` without `siteUrl` first, then again with the site that matches the project. These need a workspace owner or admin. Never repeat the key back.
 2. Otherwise, or if the user would rather not paste a key into chat, send them to the project's **Project settings** page in Conqueror, where each card connects the key.
 
-Confirm Bing with `bing_list_sites` (free). Trust the connect reply for Ahrefs and Semrush; do not run paid Ahrefs or Semrush reports just to test the key.
+Confirm Bing with `bing_list_sites` (free). Trust the connect reply for Ahrefs, Semrush and Moz; do not run paid Ahrefs, Semrush or Moz reports just to test the key.
 
 ### 8. Inventory existing assets
 
@@ -166,7 +166,7 @@ Then summarize:
 
 - Working folder
 - Conqueror MCP/project status
-- Data connections (Search Console, Bing Webmaster, Ahrefs, Semrush)
+- Data connections (Search Console, Bing Webmaster, Ahrefs, Semrush, Moz)
 - Sites in scope
 - Goals
 - Known positioning
