@@ -125,12 +125,9 @@ Offer these once, in one short message. All are optional; without them Conqueror
 - **Bing Webmaster Tools (free, recommend to everyone with a live site):** Bing and Copilot clicks, impressions, crawl issues, and URL submission. Bing powers Copilot, so this data helps the site get cited by AI. Key: Bing Webmaster Tools, Settings, API access.
 - **Ahrefs, Semrush or Moz (only if the user already has a plan with API access):** the agent then uses their backlinks, rankings and keyword numbers. Calls spend the user's own API units or Moz rows, never Conqueror credits. Ahrefs key: Account settings, API keys (API v3). Semrush key: profile, API Keys. Moz token: the Moz API dashboard (moz.com/api/dashboard); the Moz API is its own plan, separate from Moz Pro.
 
-How to connect:
+How to connect: send the user to the project's **Project settings** page in Conqueror, where each card connects its own service. They enter the key there, in the browser. Never ask for a key in chat, read one from a file or the environment, or pass one to a tool. If the user pastes a key anyway, do not use or repeat it; point them to Project settings.
 
-1. If `connect_bing`, `connect_ahrefs`, `connect_semrush` or `connect_moz` is available, the user can paste the key here and you call it. For Bing, call `connect_bing` without `siteUrl` first, then again with the site that matches the project. These need a workspace owner or admin. Never repeat the key back.
-2. Otherwise, or if the user would rather not paste a key into chat, send them to the project's **Project settings** page in Conqueror, where each card connects the key.
-
-Confirm Bing with `bing_list_sites` (free). Trust the connect reply for Ahrefs, Semrush and Moz; do not run paid Ahrefs, Semrush or Moz reports just to test the key.
+Confirm Bing with `bing_list_sites` (free). For Ahrefs, Semrush and Moz, trust the status on the settings page; do not run paid Ahrefs, Semrush or Moz reports just to test the key.
 
 ### 8. Inventory existing assets
 
