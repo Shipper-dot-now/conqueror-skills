@@ -4,56 +4,18 @@ SEO workflows for Claude Code, Codex, and other AI agents that support `SKILL.md
 
 Each skill hands your agent one repeatable job — find keywords worth targeting, map them to pages, study a competitor, rewrite a page to win a term — using live data from [Conqueror](https://conquerorapp.com).
 
-## Connect Conqueror MCP first
+## Set up
 
-**These skills do nothing on their own.** They tell your agent which workflow to run; the data comes from the Conqueror MCP server. Connect it before installing anything:
+The skills say which workflow to run; the data comes from the Conqueror MCP server. You need a Conqueror account ([start free](https://conquerorapp.com)) and sign in to it in the browser the first time.
 
-```
-https://winwith.conquerorapp.com/mcp
-```
+Follow the steps for your agent:
 
-In Claude Desktop or Claude Code, add that as a remote MCP server and sign in when prompted. You need a Conqueror account — [start free](https://conquerorapp.com).
-
-In VS Code with GitHub Copilot, run:
-
-```sh
-code --add-mcp '{"name":"conqueror","type":"http","url":"https://winwith.conquerorapp.com/mcp"}'
-```
-
-Or open the Command Palette, run **MCP: Add Server**, choose **HTTP**, and paste the URL. Use Copilot Chat in Agent mode; VS Code opens your browser to sign in to Conqueror the first time a tool runs.
-
-## Gemini CLI
-
-This repo is also a Gemini CLI extension: it connects the Conqueror MCP server and adds the skills below in one step.
-
-```sh
-gemini extensions install https://github.com/Shipper-dot-now/conqueror-skills
-```
-
-Then run `/mcp auth conqueror` inside Gemini CLI and sign in to Conqueror in the browser.
-
-## Install
-
-```sh
-npx skills add Shipper-dot-now/conqueror-skills
-```
-
-Pick the skills and agents you want interactively, or take everything:
-
-```sh
-npx skills add Shipper-dot-now/conqueror-skills --skill '*'
-```
-
-Scope it to one agent with `--agent claude-code` or `--agent codex`.
-
-To install by hand instead, copy the folders into your agent's skills directory:
-
-```sh
-git clone https://github.com/Shipper-dot-now/conqueror-skills.git
-
-mkdir -p ~/.claude/skills && cp -R conqueror-skills/skills/* ~/.claude/skills/   # Claude Code
-mkdir -p ~/.codex/skills  && cp -R conqueror-skills/skills/* ~/.codex/skills/    # Codex
-```
+- [Claude Code](https://conquerorapp.com/ai-agents/claude-code/)
+- [Codex](https://conquerorapp.com/ai-agents/codex/)
+- [Gemini CLI](https://conquerorapp.com/ai-agents/gemini/)
+- [GitHub Copilot](https://conquerorapp.com/ai-agents/github-copilot/)
+- [VS Code](https://conquerorapp.com/ai-agents/vs-code/)
+- [All other agents](https://conquerorapp.com/ai-agents/)
 
 ## The skills
 
@@ -93,20 +55,11 @@ To learn how skills work in your agent:
 
 ## As a plugin
 
-The repo is also a plugin (`.claude-plugin/plugin.json`): installing it adds these skills and the Conqueror MCP server in one step, in agents that read that manifest, such as Claude Code and Grok Build.
+This repo is also a plugin. It adds the skills above and the Conqueror MCP server together.
 
-In Claude Code, run:
+## What it connects to
 
-```
-/plugin marketplace add Shipper-dot-now/conqueror-skills
-/plugin install conqueror@conqueror-skills
-```
-
-Then run `/mcp`, pick **conqueror**, and sign in to Conqueror in the browser.
-
-## Network and credentials
-
-The plugin talks to one endpoint, the Conqueror MCP server at `https://winwith.conquerorapp.com/mcp` (`.mcp.json`). It signs in with OAuth against your Conqueror account in the browser. No API keys, tokens or environment variables are read, and the skills run no scripts.
+The plugin talks to one endpoint, the Conqueror MCP server at https://winwith.conquerorapp.com/mcp. You sign in to your Conqueror account in the browser. The plugin runs no code on your computer and reads no keys from it.
 
 Bing Webmaster Tools, Ahrefs, Semrush and Moz are optional. You connect them with your own key on the Project settings page in Conqueror, which stores the key and uses it to call that service for you. The skills never ask for a key in chat.
 
