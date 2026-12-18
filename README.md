@@ -108,6 +108,8 @@ Then run `/mcp`, pick **conqueror**, and sign in to Conqueror in the browser.
 
 The plugin talks to one endpoint, the Conqueror MCP server at `https://winwith.conquerorapp.com/mcp` (`.mcp.json`). It signs in with OAuth against your Conqueror account in the browser. No API keys, tokens or environment variables are read, and the skills run no scripts.
 
+Bing Webmaster Tools, Ahrefs, Semrush and Moz are optional. You connect them with your own key on the Project settings page in Conqueror, which stores the key and uses it to call that service for you. The skills never ask for a key in chat.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
