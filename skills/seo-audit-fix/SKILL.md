@@ -2,7 +2,7 @@
 name: seo-audit-fix
 description: Audit a website for Google and AI search, then fix what it finds in the site's own code and prepare a pull request for the owner to approve. Checks AI crawler access, titles and descriptions, schema, internal links, answer-first copy, and which sites get cited for about 10 buyer questions. Use when someone asks for an SEO audit, an AEO or GEO audit, to fix SEO issues in a repo, to add schema, or to find out why ChatGPT, Claude, Perplexity or Google does not mention their site. Free, no account or API key.
 license: MIT
-compatibility: Works in Claude Code, Codex, Cursor and other agents that read SKILL.md. Needs internet access. Uses Python 3.8+ (standard library only) and git when present, GitHub CLI only to open the pull request.
+compatibility: Tested in Claude Code. Written for any agent that reads SKILL.md, such as Codex and Cursor. Needs internet access. Uses Python 3.8+ (standard library only) and git when present, GitHub CLI only to open the pull request.
 ---
 
 # SEO audit and fix

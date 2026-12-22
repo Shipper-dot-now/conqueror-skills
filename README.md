@@ -10,6 +10,8 @@ npx skills add Shipper-dot-now/conqueror-skills --skill seo-audit-fix
 
 Then ask your agent: "Audit my site and fix what you find." In Claude Code you can also type `/seo-audit-fix`.
 
+Tested end to end in Claude Code. The same command installs it in Codex and Cursor (`--agent codex` or `--agent cursor`), where full runs are not tested yet.
+
 You need the site's code on your computer, Python 3.8 or newer, and Node.js for the install command. Without the code it still gives you the audit and suggested patches.
 
 ## What seo-audit-fix does

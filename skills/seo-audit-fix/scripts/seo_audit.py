@@ -121,9 +121,9 @@ def fetch(url, timeout=20):
         except LookupError:
             text = raw.decode("utf-8", "replace")
         return {"status": r.getcode(), "headers": {k.lower(): v for k, v in r.headers.items()}, "text": text,
-                "robots_headers": r.headers.get_all("X-Robots-Tag") or [], "cut": cut, "error": None}
+                "robots_headers": r.headers.get_all("X-Robots-Tag") or [], "link_headers": r.headers.get_all("Link") or [], "cut": cut, "error": None}
     except (URLError, OSError, ValueError, zlib.error) as e:
-        return {"status": 0, "headers": {}, "text": "", "robots_headers": [], "cut": False,
+        return {"status": 0, "headers": {}, "text": "", "robots_headers": [], "link_headers": [], "cut": False,
                 "error": clean(str(getattr(e, "reason", e)), 120)}
 
 
@@ -323,8 +323,15 @@ def walk(node, found):
             walk(v, found)
 
 
+def header_canonicals(lines):
+    """A canonical can also be sent as an HTTP header: Link: <https://...>; rel="canonical"."""
+    return [m.group(1).strip() for line in lines for m in re.finditer(r"<([^>]*)>([^<]*)", line)
+            if re.search(r"""(?i)\brel\s*=\s*(?:"[^"]*\bcanonical\b[^"]*"|canonical\b)""", m.group(2))]
+
+
 def analyse(url, r, site):
     p = Page(r["text"], url)
+    p.canonicals += header_canonicals(r["link_headers"])
     robots = ",".join(p.meta.get("robots", []) + p.meta.get("googlebot", []) + r["robots_headers"]).lower()
     schema, errors, nodes = [], [], []
     for block in p.jsonld:
@@ -351,7 +358,7 @@ def analyse(url, r, site):
     body = [t for t, chrome, _ in p.blocks if not chrome]
     first = lambda k: clean(p.meta[k][0], 500) if p.meta.get(k) else ""
     return {"url": url, "status": r["status"], "lang": p.lang, "langs": p.langs, "titles": p.titles, "descriptions": [clean(d, 500) for d in p.meta.get("description", [])],
-            "canonicals": [c for c in p.canonicals], "robots": robots, "h1": [t for h, t in p.headings if h == "h1"],
+            "canonicals": [c for c in p.canonicals], "robots": robots, "robots_tag": ",".join(p.meta.get("robots", []) + p.meta.get("googlebot", [])).lower(), "h1": [t for h, t in p.headings if h == "h1"],
             "h2": [t for h, t in p.headings if h == "h2"][:30], "opening": clean(" / ".join(x for x in p.after_h1 if len(x) > 20)[:900], 700),
             "words": sum(len(t.split()) for t in body), "viewport": bool(p.meta.get("viewport")), "og_title": first("og:title"),
             "og_image": first("og:image"), "schema": sorted(set(schema)), "schema_errors": errors, "schema_nodes": nodes,
@@ -510,7 +517,11 @@ def check(site, c):
     # many sites switch indexing off everywhere except the public address: still check the pages of such a copy
     copy_off = site.origin != site.public and bool(P) and not indexable
     if copy_off:
-        indexable = dict(P)
+        tagged = {k for k, p in P.items() if "noindex" in p["robots_tag"]}
+        if len(tagged) < len(P):  # the copy is shut by a header; pages with their own tag are shut on purpose
+            indexable = {k: p for k, p in P.items() if k not in tagged}
+        else:
+            indexable = dict(P)
         add("noindex-copy", "info", "This test copy is set to noindex on every page", list(P),
             "Usual for a test address. Make sure the public address is not", "none", False)
 
@@ -619,7 +630,7 @@ def check(site, c):
         hit = [k for k, p in indexable.items() if bad(p)]
         if hit:
             add(fid, level, title, hit, "", "fix")
-    clash = [(k, p["langs"]) for k, p in indexable.items() if len({x.lower() for x in p["langs"]}) > 1]
+    clash = [(k, p["langs"]) for k, p in indexable.items() if len({x.lower().split("-")[0] for x in p["langs"]}) > 1]
     if clash:
         add("lang-twice", "polish", "The <html> tag names 2 languages, and the first one wins", [k for k, _ in clash],
             "; ".join("%s: %s" % (k, " then ".join(v)) for k, v in clash[:4]), "fix")
@@ -641,9 +652,12 @@ def check(site, c):
     if err:
         add("schema-broken", "hurting", "Schema is not valid JSON, so nothing reads it", err, P[err[0]]["schema_errors"][0], "fix")
     if indexable and not any(p["schema"] for p in indexable.values()):
-        add("schema-none", "polish", "No schema on any page", list(indexable), "Could add Organization and WebSite", "fix")
+        add("schema-none", "polish", "No schema on any page", ["/"] if "/" in indexable else list(indexable)[:1], "Could add Organization and WebSite", "fix")
     elif "/" in indexable and not P["/"]["schema"]:
         add("schema-home", "polish", "No schema on the homepage", ["/"], "Could add Organization and WebSite", "fix")
+    unnamed = [k for k, p in P.items() for types, n in p["schema_nodes"] if "Product" in types and not n.get("name") and set(n) - {"@type", "@id", "@context"}]
+    if unnamed:
+        add("schema-product-name", "hurting", "Product schema has no name", unnamed, "Google needs it. Property names are case sensitive: name, not Name", "fix")
     for k, p in P.items():
         vis = re.sub(r"\W+", "", p["visible"].lower())
         for types, n in p["schema_nodes"]:
