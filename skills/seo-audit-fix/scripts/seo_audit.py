@@ -486,7 +486,9 @@ def crawl(site, cap, delay):
         done += 1
         loc = r["headers"].get("location")
         other[k] = {"url": url, "status": r["status"], "to": norm(urljoin(url, loc)) if loc else None, "peek": True, "error": r["error"]}
-    left = [k for k in unknown if k not in other]
+    seen_paths = {k.split("?")[0] for k in list(pages) + list(other)}
+    left = [k for k in unknown if k not in other and not SKIP_EXT.search(k.split("?")[0]) and k.split("?")[0] not in seen_paths
+            and robots.match(TOKEN, site.origin + k)[0]] + [u for u in sm_left if site.key(u) not in pages and site.key(u) not in other]
     return {"robots": robots, "robots_status": rb["status"] if robots_ok or rb["status"] != 200 else "HTML", "robots_text": rb["text"] if robots_ok else "",
             "sitemap": sm, "pages": pages, "other": other, "inlinks": inlinks, "skipped": skipped, "complete": not left and not queue, "known": len(queued | {site.key(u) for u in sm["urls"] if site.owns(u)})}
 
@@ -595,7 +597,7 @@ def check(site, c):
     # content in the HTML
     thin = [k for k, p in indexable.items() if p["words"] < 60 and p["scripts"] >= 3]
     if thin:
-        add("empty-html", "blocking", "Almost no text in the HTML before scripts run", thin, "%d words in %s. Most AI crawlers do not run scripts" % (P[thin[0]]["words"], thin[0]), "ask", False)
+        add("empty-html", "blocking" if "/" in thin or len(thin) * 2 > len(indexable) else "hurting", "Almost no text in the HTML before scripts run", thin, "%d words in %s. Most AI crawlers do not run scripts" % (P[thin[0]]["words"], thin[0]), "ask", False)
     h1 = [k for k, p in indexable.items() if not [x for x in p["h1"] if x]]
     if h1:
         add("h1-missing", "hurting", "No H1 heading", h1, "", "fix")
