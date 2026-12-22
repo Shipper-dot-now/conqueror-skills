@@ -1,6 +1,6 @@
 {
   "name": "conqueror",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "An AI agent that runs your SEO: live keyword, SERP, backlink, rank tracking and Search Console data, plus skills for keyword research, clustering, competitor analysis and link prospecting.",
   "mcpServers": {
     "conqueror": {
