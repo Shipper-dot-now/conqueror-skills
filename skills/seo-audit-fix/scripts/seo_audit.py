@@ -22,6 +22,7 @@ ANSWER_BOTS = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-
                "Claude-User", "PerplexityBot", "Perplexity-User"]
 TRAINING_BOTS = ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "CCBot", "meta-externalagent"]
 SKIP_EXT = re.compile(r"\.(png|jpe?g|gif|webp|avif|svg|ico|pdf|zip|gz|dmg|exe|mp4|webm|mov|mp3|wav|woff2?|ttf|css|js|mjs|json|xml|txt|csv|rss|atom|xlsx?|docx?|pptx?)$", re.I)
+LOGIN = re.compile(r"/(log-?in|sign-?in|log_in|sign_in|auth)(/|$)", re.I)
 WEAK_TEXT = {"click here", "here", "read more", "learn more", "more", "this", "link", "see more", "find out more", "details"}
 LEVELS = {"blocking": 0, "hurting": 1, "polish": 2, "info": 3}
 
@@ -196,6 +197,7 @@ class Page(HTMLParser):
         self.titles, self.meta, self.canonicals, self.hreflang = [], defaultdict(list), [], []
         self.lang, self.jsonld, self.links, self.images = None, [], [], []
         self.langs = []
+        self.signin = False
         self.headings, self.blocks = [], []
         self.stack, self.buf, self.mode = [], [], None
         self.hidden = self.chrome = self.svg = 0
@@ -232,6 +234,8 @@ class Page(HTMLParser):
                 self.canonicals.append(a.get("href", ""))
             if "alternate" in rel and a.get("hreflang"):
                 self.hreflang.append((a["hreflang"], a.get("href", "")))
+        elif tag == "input" and a.get("type", "").lower() in ("password", "email"):
+            self.signin = True
         elif tag == "title" and not self.svg:
             self.mode, self.buf = "title", []
         elif tag == "script" and a.get("type", "").lower().split(";")[0].strip() == "application/ld+json":
@@ -360,7 +364,7 @@ def analyse(url, r, site):
     return {"url": url, "status": r["status"], "lang": p.lang, "langs": p.langs, "titles": p.titles, "descriptions": [clean(d, 500) for d in p.meta.get("description", [])],
             "canonicals": [c for c in p.canonicals], "robots": robots, "robots_tag": ",".join(p.meta.get("robots", []) + p.meta.get("googlebot", [])).lower(), "h1": [t for h, t in p.headings if h == "h1"],
             "h2": [t for h, t in p.headings if h == "h2"][:30], "opening": clean(" / ".join(x for x in p.after_h1 if len(x) > 20)[:900], 700),
-            "words": sum(len(t.split()) for t in body), "viewport": bool(p.meta.get("viewport")), "og_title": first("og:title"),
+            "words": sum(len(t.split()) for t in body), "signin": p.signin, "viewport": bool(p.meta.get("viewport")), "og_title": first("og:title"),
             "og_image": first("og:image"), "schema": sorted(set(schema)), "schema_errors": errors, "schema_nodes": nodes,
             "visible": clean(" ".join(t for t, _, _ in p.blocks), 200000), "hreflang": p.hreflang, "links": links,
             "images_no_alt": [clean(i["src"], 200) for i in p.images if i["alt"] is None and not i["decorative"]],
@@ -615,7 +619,7 @@ def check(site, c):
         add("description-long", "polish", "Description is likely cut off in Google", long_d, "%d characters" % len(P[long_d[0]]["descriptions"][0]), "fix", False)
 
     # content in the HTML
-    thin = [k for k, p in indexable.items() if p["words"] < 60 and p["scripts"] >= 3]
+    thin = [k for k, p in indexable.items() if p["words"] < 60 and p["scripts"] >= 3 and (k == "/" or not p["signin"])]  # a login or sign-up form needs few words
     if thin:
         add("empty-html", "blocking" if "/" in thin or len(thin) * 2 > len(indexable) else "hurting", "Almost no text in the HTML before scripts run", thin, "%d words in %s. Most AI crawlers do not run scripts" % (P[thin[0]]["words"], thin[0]), "ask", False)
     h1 = [k for k, p in indexable.items() if not [x for x in p["h1"] if x]]
@@ -645,7 +649,7 @@ def check(site, c):
     alt = [(k, p["images_no_alt"]) for k, p in indexable.items() if p["images_no_alt"]]
     if alt:
         srcs = list(dict.fromkeys(s for _, v in alt for s in v))
-        add("alt-missing", "polish", "%d images have no alt attribute" % len(srcs), [k for k, _ in alt], ", ".join(srcs[:4]), "fix")
+        add("alt-missing", "polish", "%d image%s no alt attribute" % (len(srcs), " has" if len(srcs) == 1 else "s have"), [k for k, _ in alt], ", ".join(srcs[:4]), "fix")
 
     # schema
     err = [k for k, p in P.items() if p["schema_errors"]]
@@ -682,6 +686,11 @@ def check(site, c):
     if broken:
         src = sorted({s for k, _ in broken for s in c["inlinks"][k]})
         add("link-broken", "hurting", "Internal links lead to missing pages", src, "; ".join("%s (%s) linked from %s" % (k, s, sorted(c["inlinks"][k])[0]) for k, s in broken[:8]), "fix")
+    login = [x for x in redir if LOGIN.search(x[1].split("?")[0])]
+    redir = [x for x in redir if x not in login]
+    if login:
+        add("link-login", "info", "Internal links that lead to a login page", sorted({s for k, _ in login for s in c["inlinks"][k]}),
+            "; ".join("%s -> %s" % x for x in login[:6]), "none", False)
     if redir:
         src = sorted({s for k, _ in redir for s in c["inlinks"][k]})
         add("link-redirect", "polish", "Internal links go through a redirect", src, "; ".join("%s -> %s" % x for x in redir[:6]), "fix")

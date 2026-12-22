@@ -108,11 +108,12 @@ Use the same `--max-pages` each time. Take the "gone" and "new" numbers in your 
 - If you changed anything visible, look at the page on a phone width and a desktop width.
 - If you cannot render it (a WordPress theme with no local WordPress, for example), run the syntax check, explain what is unproven, and mark that fix **not verified**. Never call it done.
 - Undo any fix that does not hold.
-- Stop the servers you started, by their own process id. Leave the project on the branch with your fixes.
+- Stop only the servers you started: save the process id when you start one, and stop that id and its children. Never use `pkill`, `killall` or a match on the program's name, because the owner may have other projects running.
+- Leave the project on the branch with your fixes.
 
 ## Step 8. Report, then ask
 
-Write `.seo-audit/REPORT.md` and give the owner a short version in chat:
+Write `.seo-audit/REPORT.md` and give the owner a short version in chat. The short version keeps every "Needs you" line, leftover problems included:
 
 ```markdown
 # SEO audit: example.com, <date>
@@ -123,7 +124,8 @@ Checked <n> of <m> known pages.
 | Problem | Pages | Change | Proof |
 
 ## Needs you
-<Decisions with the exact proposed change. Missing facts. Things outside the code.>
+<Decisions with the exact proposed change. Missing facts. Things outside the code.
+Also list, 1 line each, every finding that the comparison still shows and you did not fix, dismiss or raise above.>
 
 ## Who gets cited today
 <question, sites used, were you there>, then the 1 sample sentence from step 4
