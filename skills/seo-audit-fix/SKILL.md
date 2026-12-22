@@ -91,20 +91,24 @@ Put each finding in 1 group:
 
 ## Step 7. Prove every fix
 
-Build or serve the changed site and crawl it again, then compare:
+Compare like with like: the same local address, once with the unchanged code and once with your branch. A local copy can differ from the live site for reasons that have nothing to do with your fix (no CMS content, `noindex` on test addresses).
 
 ```bash
+# base branch, built and served
+python3 "$SKILL_DIR/scripts/seo_audit.py" http://localhost:PORT --site https://example.com --out .seo-audit/base-local
+# your branch, built and served on the same port
 python3 "$SKILL_DIR/scripts/seo_audit.py" http://localhost:PORT --site https://example.com --out .seo-audit/after
-python3 "$SKILL_DIR/scripts/seo_audit.py" --compare .seo-audit/before .seo-audit/after
+python3 "$SKILL_DIR/scripts/seo_audit.py" --compare .seo-audit/base-local .seo-audit/after
 ```
 
-If the live site and the code can differ, also crawl the unchanged code locally and compare against that.
+Use the same `--max-pages` each time. Take the "gone" and "new" numbers in your report from this comparison only.
 
 - Each fix must show up in the served HTML, and there must be **no new findings**.
 - The build, and the project's lint and tests, must pass as they did before.
 - If you changed anything visible, look at the page on a phone width and a desktop width.
 - If you cannot render it (a WordPress theme with no local WordPress, for example), run the syntax check, explain what is unproven, and mark that fix **not verified**. Never call it done.
 - Undo any fix that does not hold.
+- Stop the servers you started, by their own process id. Leave the project on the branch with your fixes.
 
 ## Step 8. Report, then ask
 

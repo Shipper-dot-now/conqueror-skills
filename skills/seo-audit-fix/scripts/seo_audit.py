@@ -195,6 +195,7 @@ class Page(HTMLParser):
         self.url, self.base = url, url
         self.titles, self.meta, self.canonicals, self.hreflang = [], defaultdict(list), [], []
         self.lang, self.jsonld, self.links, self.images = None, [], [], []
+        self.langs = []
         self.headings, self.blocks = [], []
         self.stack, self.buf, self.mode = [], [], None
         self.hidden = self.chrome = self.svg = 0
@@ -217,7 +218,8 @@ class Page(HTMLParser):
         if tag == "svg":
             self.svg += 1
         if tag == "html":
-            self.lang = a.get("lang")
+            self.langs = [v or "" for k, v in attrs if k == "lang"]  # browsers keep the first one
+            self.lang = self.langs[0] if self.langs else None
         elif tag == "base" and a.get("href"):
             self.base = urljoin(self.url, a["href"])
         elif tag == "meta":
@@ -348,7 +350,7 @@ def analyse(url, r, site):
                       "chrome": l["chrome"], "internal": site.owns(full)})
     body = [t for t, chrome, _ in p.blocks if not chrome]
     first = lambda k: clean(p.meta[k][0], 500) if p.meta.get(k) else ""
-    return {"url": url, "status": r["status"], "lang": p.lang, "titles": p.titles, "descriptions": [clean(d, 500) for d in p.meta.get("description", [])],
+    return {"url": url, "status": r["status"], "lang": p.lang, "langs": p.langs, "titles": p.titles, "descriptions": [clean(d, 500) for d in p.meta.get("description", [])],
             "canonicals": [c for c in p.canonicals], "robots": robots, "h1": [t for h, t in p.headings if h == "h1"],
             "h2": [t for h, t in p.headings if h == "h2"][:30], "opening": clean(" / ".join(x for x in p.after_h1 if len(x) > 20)[:900], 700),
             "words": sum(len(t.split()) for t in body), "viewport": bool(p.meta.get("viewport")), "og_title": first("og:title"),
@@ -505,6 +507,12 @@ def check(site, c):
     P, rb = c["pages"], c["robots"]
     indexable = {k: p for k, p in P.items() if "noindex" not in p["robots"] and "none" not in re.split(r"[,\s]+", p["robots"])}
     is_local = urlsplit(site.origin).hostname in ("localhost", "127.0.0.1", "::1")
+    # many sites switch indexing off everywhere except the public address: still check the pages of such a copy
+    copy_off = site.origin != site.public and bool(P) and not indexable
+    if copy_off:
+        indexable = dict(P)
+        add("noindex-copy", "info", "This test copy is set to noindex on every page", list(P),
+            "Usual for a test address. Make sure the public address is not", "none", False)
 
     # AI and search crawlers
     for bot in ANSWER_BOTS:
@@ -528,11 +536,11 @@ def check(site, c):
 
     # indexing
     sm_keys = {site.key(u) for u in c["sitemap"]["urls"] if site.owns(u)}
-    ni = [k for k in P if k not in indexable]
+    ni = [k for k in P if k not in indexable]  # empty for a test copy that is noindex everywhere
     if "/" in ni:
         add("noindex-home", "blocking", "The homepage is set to noindex", ["/"], P["/"]["robots"], "ask")
     for word, who in (("nosnippet", "Google's AI answers"), ("noarchive", "Copilot's answers"), ("nocache", "most of Copilot's answers")):
-        hit = [k for k, p in indexable.items() if word in p["robots"]]
+        hit = [k for k, p in indexable.items() if word in p["robots"] and not copy_off]
         if hit:
             add("tag-" + word, "hurting", "A %s tag keeps pages out of %s" % (word, who), hit, P[hit[0]]["robots"], "ask")
     conflict = [k for k in ni if k in sm_keys]
@@ -584,7 +592,8 @@ def check(site, c):
         m = [k for k, p in indexable.items() if len(set(p[field])) > 1]
         if m:
             add(word + "-multiple", "hurting", "More than 1 %s on a page" % word, m, " / ".join(P[m[0]][field][:2]), "fix")
-    long_t = [k for k, p in indexable.items() if p["titles"] and len(p["titles"][0]) > 65]
+    # a brand at the end may be cut off without harm
+    long_t = [k for k, p in indexable.items() if p["titles"] and len(re.sub(r"\s+[|·•–—-]\s+[^|·•–—]{2,30}$", "", p["titles"][0])) > 65]
     if long_t:
         add("title-long", "polish", "Title is likely cut off in Google", long_t, "%d characters: %s" % (len(P[long_t[0]]["titles"][0]), P[long_t[0]]["titles"][0]), "fix", False)
     short_t = [k for k, p in indexable.items() if p["titles"] and 0 < len(p["titles"][0]) < 15]
@@ -601,7 +610,7 @@ def check(site, c):
     h1 = [k for k, p in indexable.items() if not [x for x in p["h1"] if x]]
     if h1:
         add("h1-missing", "hurting", "No H1 heading", h1, "", "fix")
-    many = [k for k, p in indexable.items() if len([x for x in p["h1"] if x]) > 1]
+    many = [k for k, p in indexable.items() if different(p["h1"]) > 1]
     if many:
         add("h1-many", "polish", "More than 1 H1 (fine for Google, worth a look)", many, " / ".join(P[many[0]]["h1"][:3]), "fix", False)
     for fid, level, title, bad in (("lang-missing", "polish", "No language set on <html>", lambda p: not p["lang"]),
@@ -610,6 +619,18 @@ def check(site, c):
         hit = [k for k, p in indexable.items() if bad(p)]
         if hit:
             add(fid, level, title, hit, "", "fix")
+    clash = [(k, p["langs"]) for k, p in indexable.items() if len({x.lower() for x in p["langs"]}) > 1]
+    if clash:
+        add("lang-twice", "polish", "The <html> tag names 2 languages, and the first one wins", [k for k, _ in clash],
+            "; ".join("%s: %s" % (k, " then ".join(v)) for k, v in clash[:4]), "fix")
+    wrong = []
+    for k, p in indexable.items():
+        own = {h.lower().split("-")[0] for h, u in p["hreflang"] if h.lower() != "x-default" and u and site.key(urljoin(p["url"], u)) == k}
+        if own and p["lang"] and p["lang"].lower().split("-")[0] not in own and k not in dict(clash):
+            wrong.append((k, p["lang"], sorted(own)[0]))
+    if wrong:
+        add("lang-wrong", "polish", "The page's language tag disagrees with its hreflang", [x[0] for x in wrong],
+            "; ".join('%s says "%s", hreflang says "%s"' % x for x in wrong[:4]), "fix")
     alt = [(k, p["images_no_alt"]) for k, p in indexable.items() if p["images_no_alt"]]
     if alt:
         srcs = list(dict.fromkeys(s for _, v in alt for s in v))
@@ -672,6 +693,15 @@ def check(site, c):
     for f in out:
         del f["_rank"]
     return out
+
+
+def different(headings):
+    """How many H1s say different things. Phone and desktop copies of one H1 count once."""
+    kept = []
+    for t in sorted({re.sub(r"\W+", " ", h.lower()).strip() for h in headings} - {""}, key=len):
+        if not any(t.startswith(k) for k in kept):
+            kept.append(t)
+    return len(kept)
 
 
 def slash_only(site, o):
@@ -752,6 +782,8 @@ def compare(a, b):
     L = ["# Before and after", "", "Before: %s, %d pages. After: %s, %d pages. Counts are finding and page pairs." % (A["crawled"], len(A["pages"]), B["crawled"], len(B["pages"])), "",
          "## Gone (%d)" % len(fixed)] + table(fixed, x) + ["", "## NEW, must be explained or undone (%d)" % len(new)] + table(new, y) + \
         ["", "## Still there (%d)" % len(left)] + table(left, y)
+    if urlsplit(A["crawled"]).netloc != urlsplit(B["crawled"]).netloc:
+        L[3:3] = ["These are 2 different addresses, so some differences may come from the address and not from your change. For proof, crawl the unchanged code on the same local address and compare with that.", ""]
     if unseen:
         L += ["", "## Page not read the second time, so unproven (%d)" % len(unseen)] + table(unseen, x)
     text = "\n".join(L) + "\n"

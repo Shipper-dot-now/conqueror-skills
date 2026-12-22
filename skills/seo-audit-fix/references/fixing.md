@@ -8,7 +8,7 @@
 | Next.js Pages Router | `next/head` or the project's SEO component | same component | `public/` or `next-sitemap` | `next build && next start` |
 | Astro, Nuxt, SvelteKit, Remix | shared layout or head helper | shared layout | `public/` or a plugin | the project's build and preview |
 | Plain HTML | each file's `<head>` | same | files at the web root | any static server |
-| WordPress | **first find the SEO plugin** (Yoast, Rank Math, AIOSEO, SEOPress print a comment or a `yoast-schema-graph` class in the HTML). If there is one, titles, descriptions and schema belong to it, in wp-admin | the plugin | the plugin or WordPress core | a local WordPress, or `php -l` only and say "not verified" |
+| WordPress | **first find the SEO plugin** (Yoast, Rank Math, AIOSEO, SEOPress print a comment or a `yoast-schema-graph` class in the HTML). If there is one, titles, descriptions and schema belong to it, in wp-admin | the plugin | the plugin or WordPress core | a local WordPress (no Docker needed: WordPress, the official SQLite plugin and `php -S`, kept outside the repo), or `php -l` only and say "not verified" |
 | Shopify | `layout/theme.liquid`, `{{ page_title }}`; text in the admin | `snippets/` or theme app blocks | `robots.txt.liquid`; sitemap is automatic | a development theme |
 | Built with a visual tool (Webflow, Framer, Wix, Lovable) | the tool's page settings, unless it syncs to a repo | custom code box | tool settings | the tool's preview |
 
@@ -29,6 +29,7 @@ WordPress facts: a theme should call `wp_head()` and `add_theme_support('title-t
 - **Sitemap lists a dead, redirecting or noindex page:** fix the generator, not the output.
 - **No sitemap:** add one with the framework's own feature. List only real, indexable pages. Leave out `lastmod` if you do not know the true date.
 - **Missing alt on an image that carries meaning:** describe what you can see. Decoration takes `alt=""`. If you cannot see the image, do not guess from the file name.
+- **Wrong or doubled `lang` on `<html>`:** common when a template prints a fixed `lang="en"` and the framework or translation plugin prints the right one after it. The browser keeps the first. Remove the fixed one. Say what it helps: screen readers, browser translation and Bing. Google works the language out from the text, so do not promise ranking from it.
 - **Missing `lang`, viewport, `og:` tags:** reuse the page's title and description. Only point `og:image` at an image that exists.
 
 ## Schema
